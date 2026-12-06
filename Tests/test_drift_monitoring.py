@@ -1,8 +1,8 @@
 
+import numpy as np
 import pandas as pd
 
 from Src.drift_monitoring import (
-    load_reference_data,
     detect_feature_drift,
     calculate_psi,
     detect_categorical_drift,
@@ -10,18 +10,41 @@ from Src.drift_monitoring import (
 )
 
 
+def make_reference_data(n=1000):
+    """
+    Create a deterministic synthetic reference dataset.
+
+    This avoids depending on the original AI4I CSV file,
+    which is intentionally excluded from GitHub.
+    """
+
+    rng = np.random.default_rng(42)
+
+    data = pd.DataFrame({
+        "Air temperature [K]": rng.normal(300, 2, n),
+        "Process temperature [K]": rng.normal(310, 2, n),
+        "Rotational speed [rpm]": rng.normal(1500, 100, n),
+        "Torque [Nm]": rng.normal(40, 8, n),
+        "Tool wear [min]": rng.uniform(0, 250, n),
+        "Type": rng.choice(
+            ["L", "M", "H"],
+            size=n,
+            p=[0.6, 0.3, 0.1],
+        ),
+    })
+
+    return data
+
+
 def test_drift_detector_with_similar_data():
     """
-    Test that the KS detector runs successfully
-    when current data comes from the reference dataset.
+    Test that the KS detector does not identify drift
+    when reference and current data are identical.
     """
 
-    reference_data = load_reference_data()
+    reference_data = make_reference_data()
 
-    current_data = reference_data.sample(
-        n=500,
-        random_state=42,
-    ).copy()
+    current_data = reference_data.copy()
 
     results = detect_feature_drift(
         reference_data,
@@ -31,6 +54,11 @@ def test_drift_detector_with_similar_data():
     assert results is not None
     assert len(results) == len(NUMERICAL_FEATURES)
 
+    assert all(
+        not result["drift_detected"]
+        for result in results
+    )
+
 
 def test_drift_detector_with_shifted_data():
     """
@@ -38,12 +66,9 @@ def test_drift_detector_with_shifted_data():
     deliberately shifted numerical distributions.
     """
 
-    reference_data = load_reference_data()
+    reference_data = make_reference_data()
 
-    current_data = reference_data.sample(
-        n=500,
-        random_state=42,
-    ).copy()
+    current_data = reference_data.copy()
 
     for feature in NUMERICAL_FEATURES:
         current_data[feature] = (
@@ -66,15 +91,12 @@ def test_drift_detector_with_shifted_data():
 def test_psi_with_similar_data():
     """
     Test that PSI is low when comparing
-    similar reference and current distributions.
+    identical reference and current distributions.
     """
 
-    reference_data = load_reference_data()
+    reference_data = make_reference_data()
 
-    current_data = reference_data.sample(
-        n=500,
-        random_state=42,
-    ).copy()
+    current_data = reference_data.copy()
 
     for feature in NUMERICAL_FEATURES:
 
@@ -93,12 +115,9 @@ def test_psi_with_shifted_data():
     distribution is deliberately shifted.
     """
 
-    reference_data = load_reference_data()
+    reference_data = make_reference_data()
 
-    current_data = reference_data.sample(
-        n=500,
-        random_state=42,
-    ).copy()
+    current_data = reference_data.copy()
 
     for feature in NUMERICAL_FEATURES:
 
@@ -117,11 +136,10 @@ def test_psi_with_shifted_data():
 def test_categorical_drift_with_similar_data():
     """
     Test that the Chi-square detector does not
-    report drift when both datasets have identical
-    machine-type proportions.
+    report drift when category proportions are identical.
     """
 
-    reference_data = load_reference_data()
+    reference_data = make_reference_data()
 
     current_data = reference_data.copy()
 
@@ -143,7 +161,7 @@ def test_categorical_drift_with_shifted_data():
     a substantial change in machine-type proportions.
     """
 
-    reference_data = load_reference_data()
+    reference_data = make_reference_data()
 
     current_data = pd.DataFrame({
         "Type": (
