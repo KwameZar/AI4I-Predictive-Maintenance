@@ -1,0 +1,12 @@
+
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+.ipynb_checkpoints/
+Notebooks/
+Data/
+mlflow.db
+mlruns/
+Tests/
+App/

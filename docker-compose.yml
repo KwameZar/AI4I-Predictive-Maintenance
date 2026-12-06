@@ -1,0 +1,18 @@
+
+services:
+  api:
+    build: .
+    image: ai4i-predictive-maintenance-api
+    container_name: ai4i-api
+    ports:
+      - "8000:8000"
+    environment:
+      MONITORING_DB_PATH: /app/monitoring-data/monitoring.db
+    volumes:
+      - ai4i-monitoring-data:/app/monitoring-data
+    restart: unless-stopped
+
+volumes:
+  ai4i-monitoring-data:
+    external: true
+    name: ai4i-monitoring-data
