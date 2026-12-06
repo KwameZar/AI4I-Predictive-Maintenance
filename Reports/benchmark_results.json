@@ -1,0 +1,72 @@
+{
+    "Logistic Regression": {
+        "single_record": {
+            "mean_latency_ms": 5.063430098583922,
+            "median_latency_ms": 4.5588999055325985,
+            "min_latency_ms": 3.1222000252455473,
+            "max_latency_ms": 21.199899958446622
+        },
+        "batch_prediction": {
+            "batch_size": 100,
+            "mean_batch_latency_ms": 5.08674000389874,
+            "median_batch_latency_ms": 4.725599894300103,
+            "throughput_records_per_second": 19658.956408889553
+        }
+    },
+    "Decision Tree": {
+        "single_record": {
+            "mean_latency_ms": 5.027478906791657,
+            "median_latency_ms": 4.601600114256144,
+            "min_latency_ms": 3.9832000620663166,
+            "max_latency_ms": 46.992299845442176
+        },
+        "batch_prediction": {
+            "batch_size": 100,
+            "mean_batch_latency_ms": 4.982249988242984,
+            "median_batch_latency_ms": 4.731399938464165,
+            "throughput_records_per_second": 20071.252995329025
+        }
+    },
+    "Random Forest": {
+        "single_record": {
+            "mean_latency_ms": 41.90663929679431,
+            "median_latency_ms": 41.01019981317222,
+            "min_latency_ms": 28.413099935278296,
+            "max_latency_ms": 83.41299998573959
+        },
+        "batch_prediction": {
+            "batch_size": 100,
+            "mean_batch_latency_ms": 40.41381999850273,
+            "median_batch_latency_ms": 40.29690008610487,
+            "throughput_records_per_second": 2474.4010836813954
+        }
+    },
+    "Gradient Boosting": {
+        "single_record": {
+            "mean_latency_ms": 3.9172196977306157,
+            "median_latency_ms": 3.845099825412035,
+            "min_latency_ms": 3.116799984127283,
+            "max_latency_ms": 38.526799995452166
+        },
+        "batch_prediction": {
+            "batch_size": 100,
+            "mean_batch_latency_ms": 4.387874002568424,
+            "median_batch_latency_ms": 4.395599942654371,
+            "throughput_records_per_second": 22790.080102907563
+        }
+    },
+    "XGBoost": {
+        "single_record": {
+            "mean_latency_ms": 7.302785902749747,
+            "median_latency_ms": 7.293399889022112,
+            "min_latency_ms": 6.189699983224273,
+            "max_latency_ms": 15.71379997767508
+        },
+        "batch_prediction": {
+            "batch_size": 100,
+            "mean_batch_latency_ms": 8.088993979617953,
+            "median_batch_latency_ms": 8.069699862971902,
+            "throughput_records_per_second": 12362.47674951577
+        }
+    }
+}

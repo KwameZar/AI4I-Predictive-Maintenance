@@ -1,0 +1,13 @@
+{
+    "report_generated_at": "2026-12-06T15:41:34.496382+00:00",
+    "monitoring_summary": {
+        "reference_observations": 10000,
+        "current_observations": 1,
+        "minimum_required_observations": 100,
+        "significance_level": 0.05,
+        "drift_checks_evaluated": false
+    },
+    "numerical_drift_ks_test": null,
+    "numerical_drift_psi": null,
+    "categorical_drift_chi_square": null
+}
