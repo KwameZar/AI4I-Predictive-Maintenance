@@ -1,15 +1,18 @@
+
 # Virtual environment
 .venv/
 
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
 # Environment variables
 .env
+.env.*
 
 # OS files
 .DS_Store
@@ -17,3 +20,15 @@ Thumbs.db
 
 # Raw datasets
 Data/Raw/*
+
+# MLflow experiment tracking artifacts
+mlruns/
+mlflow.db
+
+# Monitoring databases
+monitoring.db
+*.sqlite
+*.sqlite3
+
+# Log files
+*.log
