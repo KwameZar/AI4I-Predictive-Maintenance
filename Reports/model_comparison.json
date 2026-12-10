@@ -1,0 +1,47 @@
+{
+    "Gradient Boosting":{
+        "selected_threshold":0.27,
+        "accuracy":0.9895,
+        "precision":0.8507462687,
+        "recall":0.8382352941,
+        "f1_score":0.8444444444,
+        "roc_auc":0.9731724211,
+        "pr_auc":0.8930810132
+    },
+    "XGBoost":{
+        "selected_threshold":0.77,
+        "accuracy":0.988,
+        "precision":0.84375,
+        "recall":0.7941176471,
+        "f1_score":0.8181818182,
+        "roc_auc":0.9699260139,
+        "pr_auc":0.8566782273
+    },
+    "Random Forest":{
+        "selected_threshold":0.3,
+        "accuracy":0.987,
+        "precision":0.85,
+        "recall":0.75,
+        "f1_score":0.796875,
+        "roc_auc":0.9691420046,
+        "pr_auc":0.8540249202
+    },
+    "Decision Tree":{
+        "selected_threshold":0.05,
+        "accuracy":0.9805,
+        "precision":0.7735849057,
+        "recall":0.6029411765,
+        "f1_score":0.6776859504,
+        "roc_auc":0.7983649982,
+        "pr_auc":0.4799261931
+    },
+    "Logistic Regression":{
+        "selected_threshold":0.89,
+        "accuracy":0.9655,
+        "precision":0.4925373134,
+        "recall":0.4852941176,
+        "f1_score":0.4888888889,
+        "roc_auc":0.9301318353,
+        "pr_auc":0.4713859148
+    }
+}

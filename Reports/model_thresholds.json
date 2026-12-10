@@ -1,0 +1,6 @@
+
+{
+    "gradient_boosting": {
+        "threshold": 0.27
+    }
+}

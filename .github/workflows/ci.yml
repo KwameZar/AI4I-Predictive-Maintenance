@@ -1,0 +1,83 @@
+
+name: AI4I Predictive Maintenance CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - feature/ml-engineering-upgrade
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Run automated tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install application dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-api.txt
+
+      - name: Install test dependencies
+        run: |
+          pip install pytest httpx scipy
+
+      - name: Run automated tests
+        run: |
+          python -m pytest Tests/ -v
+
+      - name: Check Docker Hub credentials
+        if: github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ]; then
+            echo "Docker Hub username is missing."
+            exit 1
+          fi
+
+          if [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "Docker Hub token is missing."
+            exit 1
+          fi
+
+          echo "Docker Hub username is available."
+          echo "Docker Hub token is available."
+          echo "Token length: ${#DOCKERHUB_TOKEN}"
+
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login \
+            --username "$DOCKERHUB_USERNAME" \
+            --password-stdin
+
+      - name: Build and push Docker image
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            kwamezar/ai4i-predictive-maintenance:latest
+            kwamezar/ai4i-predictive-maintenance:${{ github.sha }}
