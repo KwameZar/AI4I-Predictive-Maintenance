@@ -57,6 +57,11 @@ THRESHOLD_REPORT_PATH = (
     REPORT_DIR / "threshold_comparison.json"
 )
 
+# Threshold configuration used by the prediction pipeline
+INFERENCE_THRESHOLD_PATH = (
+    REPORT_DIR / "model_thresholds.json"
+)
+
 TARGET = "Machine failure"
 
 RANDOM_STATE = 42
@@ -481,6 +486,30 @@ def train_model():
             if model_name == "Gradient Boosting":
 
                 model_path = GRADIENT_BOOSTING_MODEL_PATH
+
+                # Save the selected threshold used by inference
+                threshold_config = {
+                    "gradient_boosting": {
+                        "threshold": best_threshold
+                    }
+                }
+
+                with open(
+                    INFERENCE_THRESHOLD_PATH,
+                    "w",
+                    encoding="utf-8",
+                ) as file:
+
+                    json.dump(
+                        threshold_config,
+                        file,
+                        indent=4,
+                    )
+
+                print(
+                    f"Inference threshold saved to: "
+                    f"{INFERENCE_THRESHOLD_PATH}"
+                )
 
             else:
 
