@@ -1,4 +1,5 @@
 
+import os
 import sqlite3
 from pathlib import Path
 
@@ -7,17 +8,30 @@ import pandas as pd
 from scipy.stats import ks_2samp, chi2_contingency
 
 
-# Project paths
+# ============================================================
+# PROJECT PATHS
+# ============================================================
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 REFERENCE_DATA_PATH = (
     PROJECT_ROOT / "Data" / "Raw" / "ai4i2020.csv"
 )
 
-MONITORING_DB_PATH = PROJECT_ROOT / "monitoring.db"
+# Use the same configurable database path as monitoring.py.
+# This supports both local development and Docker deployment.
+MONITORING_DB_PATH = Path(
+    os.getenv(
+        "MONITORING_DB_PATH",
+        str(PROJECT_ROOT / "monitoring.db")
+    )
+)
 
 
-# Features to monitor
+# ============================================================
+# FEATURES TO MONITOR
+# ============================================================
+
 NUMERICAL_FEATURES = [
     "Air temperature [K]",
     "Process temperature [K]",
@@ -31,12 +45,19 @@ CATEGORICAL_FEATURES = [
 ]
 
 
-# Drift detection configuration
+# ============================================================
+# DRIFT DETECTION CONFIGURATION
+# ============================================================
+
 MINIMUM_OBSERVATIONS = 100
 SIGNIFICANCE_LEVEL = 0.05
 PSI_NUMBER_OF_BINS = 10
 MINIMUM_EXPECTED_FREQUENCY = 5
 
+
+# ============================================================
+# LOAD REFERENCE DATA
+# ============================================================
 
 def load_reference_data():
     """
@@ -47,6 +68,10 @@ def load_reference_data():
 
     return data
 
+
+# ============================================================
+# LOAD CURRENT MONITORING DATA
+# ============================================================
 
 def load_current_data():
     """
@@ -75,6 +100,10 @@ def load_current_data():
 
     return data
 
+
+# ============================================================
+# COMPARE FEATURE STATISTICS
+# ============================================================
 
 def compare_feature_statistics(reference_data, current_data):
     """
@@ -106,6 +135,10 @@ def compare_feature_statistics(reference_data, current_data):
     print("\n===================================================")
 
 
+# ============================================================
+# POPULATION STABILITY INDEX (PSI)
+# ============================================================
+
 def calculate_psi(reference_values, current_values, number_of_bins=10):
     """
     Calculate the Population Stability Index (PSI)
@@ -114,7 +147,6 @@ def calculate_psi(reference_values, current_values, number_of_bins=10):
     Bin boundaries are determined using reference-data quantiles.
     """
 
-    # Remove missing values
     reference_values = pd.Series(reference_values).dropna()
     current_values = pd.Series(current_values).dropna()
 
@@ -123,25 +155,21 @@ def calculate_psi(reference_values, current_values, number_of_bins=10):
             "Reference and current data must contain observations."
         )
 
-    # Create bin boundaries using reference-data quantiles
     quantiles = np.linspace(0, 1, number_of_bins + 1)
 
     bin_edges = np.unique(
         np.quantile(reference_values, quantiles)
     )
 
-    # Handle cases where all reference values are identical
     if len(bin_edges) < 2:
         raise ValueError(
             "Cannot calculate PSI because the reference "
             "feature has insufficient variation."
         )
 
-    # Include values outside the reference range
     bin_edges[0] = -np.inf
     bin_edges[-1] = np.inf
 
-    # Assign reference and current observations to the same bins
     reference_bins = pd.cut(
         reference_values,
         bins=bin_edges,
@@ -154,7 +182,6 @@ def calculate_psi(reference_values, current_values, number_of_bins=10):
         include_lowest=True,
     )
 
-    # Calculate proportions in each bin
     reference_proportions = (
         reference_bins.value_counts(normalize=True, sort=False)
     )
@@ -163,7 +190,6 @@ def calculate_psi(reference_values, current_values, number_of_bins=10):
         current_bins.value_counts(normalize=True, sort=False)
     )
 
-    # Avoid division by zero and logarithm of zero
     epsilon = 1e-6
 
     reference_proportions = reference_proportions.clip(
@@ -174,7 +200,6 @@ def calculate_psi(reference_values, current_values, number_of_bins=10):
         lower=epsilon
     )
 
-    # Calculate PSI
     psi = np.sum(
         (current_proportions - reference_proportions)
         * np.log(current_proportions / reference_proportions)
@@ -182,6 +207,10 @@ def calculate_psi(reference_values, current_values, number_of_bins=10):
 
     return float(psi)
 
+
+# ============================================================
+# NUMERICAL DRIFT DETECTION USING KS TEST
+# ============================================================
 
 def detect_feature_drift(reference_data, current_data):
     """
@@ -213,6 +242,9 @@ def detect_feature_drift(reference_data, current_data):
 
         reference_values = reference_data[feature].dropna()
         current_values = current_data[feature].dropna()
+
+        if reference_values.empty or current_values.empty:
+            continue
 
         statistic, p_value = ks_2samp(
             reference_values,
@@ -257,6 +289,10 @@ def detect_feature_drift(reference_data, current_data):
 
     return results
 
+
+# ============================================================
+# NUMERICAL DRIFT MONITORING USING PSI
+# ============================================================
 
 def monitor_psi_drift(reference_data, current_data):
     """
@@ -317,6 +353,10 @@ def monitor_psi_drift(reference_data, current_data):
     return results
 
 
+# ============================================================
+# CATEGORICAL DRIFT DETECTION USING CHI-SQUARE TEST
+# ============================================================
+
 def detect_categorical_drift(reference_data, current_data):
     """
     Detect categorical feature drift using the
@@ -348,7 +388,6 @@ def detect_categorical_drift(reference_data, current_data):
 
     for feature in CATEGORICAL_FEATURES:
 
-        # Remove missing values
         reference_values = reference_data[feature].dropna()
         current_values = current_data[feature].dropna()
 
@@ -359,11 +398,9 @@ def detect_categorical_drift(reference_data, current_data):
 
             continue
 
-        # Count each category in both datasets
         reference_counts = reference_values.value_counts()
         current_counts = current_values.value_counts()
 
-        # Include categories found in either dataset
         categories = sorted(
             set(reference_counts.index)
             | set(current_counts.index)
@@ -376,7 +413,6 @@ def detect_categorical_drift(reference_data, current_data):
 
             continue
 
-        # Build contingency table
         contingency_table = pd.DataFrame(
             {
                 "Reference": reference_counts.reindex(
@@ -390,12 +426,10 @@ def detect_categorical_drift(reference_data, current_data):
             }
         )
 
-        # Perform Chi-square test
         statistic, p_value, degrees_of_freedom, expected = (
             chi2_contingency(contingency_table)
         )
 
-        # Check expected category frequencies
         minimum_expected_frequency = float(expected.min())
 
         if minimum_expected_frequency < MINIMUM_EXPECTED_FREQUENCY:
@@ -415,7 +449,6 @@ def detect_categorical_drift(reference_data, current_data):
 
             continue
 
-        # Determine whether drift is statistically significant
         drift_detected = bool(
             p_value < SIGNIFICANCE_LEVEL
         )
@@ -462,65 +495,34 @@ def detect_categorical_drift(reference_data, current_data):
     return results
 
 
+# ============================================================
+# MAIN EXECUTION
+# ============================================================
+
 if __name__ == "__main__":
 
-    # Load reference and current data
     reference_data = load_reference_data()
     current_data = load_current_data()
 
-    # Display dataset information
     print("Reference data shape:", reference_data.shape)
     print("Current monitoring data shape:", current_data.shape)
 
-    # Compare feature statistics
     compare_feature_statistics(
         reference_data,
         current_data,
     )
 
-    # Detect numerical feature drift using KS test
     detect_feature_drift(
         reference_data,
         current_data,
     )
 
-    # Monitor numerical feature drift using PSI
     monitor_psi_drift(
         reference_data,
         current_data,
     )
 
-    # Detect categorical feature drift
     detect_categorical_drift(
         reference_data,
         current_data,
     )
-
-def test_categorical_drift_skips_when_expected_counts_are_too_small():
-    """
-    Test that categorical drift detection skips the
-    Chi-square interpretation when expected frequencies
-    are below the required minimum.
-    """
-
-    reference_data = pd.DataFrame({
-        "Type": (
-            ["L"] * 990
-            + ["M"] * 9
-            + ["H"] * 1
-        )
-    })
-
-    current_data = pd.DataFrame({
-        "Type": (
-            ["L"] * 100
-        )
-    })
-
-    results = detect_categorical_drift(
-        reference_data,
-        current_data,
-    )
-
-    # The test should be skipped, so no result is returned.
-    assert results == []
