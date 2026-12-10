@@ -2,7 +2,7 @@
 
 An end-to-end machine learning engineering project for predicting machine failures using the **AI4I 2020 Predictive Maintenance Dataset**.
 
-The project demonstrates the development and deployment of a machine learning system, covering data preparation, feature engineering, model experimentation, threshold optimisation, experiment tracking, REST API development, Docker containerisation, automated testing, CI/CD, prediction logging and statistical input drift analysis.
+This project demonstrates the development and deployment of a machine learning system, covering data preparation, feature engineering, model experimentation, threshold optimisation, experiment tracking, REST API development, Docker containerisation, automated testing, CI/CD, prediction logging and statistical input drift analysis.
 
 ---
 
@@ -38,6 +38,8 @@ Beyond model development, the project demonstrates how a trained model can be in
 - Model inference benchmarking.
 - Optional Streamlit prediction interface.
 
+---
+
 ## 2. Problem Statement
 
 Industrial machines operate under different conditions, and unexpected failures can disrupt production and increase maintenance costs.
@@ -55,29 +57,87 @@ The project pays particular attention to class imbalance because machine failure
 
 Consequently, model evaluation considers not only accuracy but also precision, recall, F1-score and Precision-Recall AUC.
 
+---
+
 ## 3. Dataset
 
 This project uses the **AI4I 2020 Predictive Maintenance Dataset**, obtained from Kaggle.
 
-**Dataset source:** [AI4I 2020 Predictive Maintenance Dataset – Kaggle](https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020)
-
 **Dataset author:** Stephan Matzka
 
-The dataset contains 10,000 observations describing machine operating conditions and failure information.
+**Dataset source:** [AI4I 2020 Predictive Maintenance Dataset – Kaggle](https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020)
+
+The dataset contains 10,000 observations and 14 columns describing machine operating conditions and failure information.
+
+The input variables used in the modelling workflow include:
+
+- Air temperature.
+- Process temperature.
+- Rotational speed.
+- Torque.
+- Tool wear.
+- Machine type.
+
+The target variable is `Machine failure`.
+
+The dataset is also available through the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset).
 
 ### Download and setup
+
+The raw dataset is not included in this GitHub repository.
+
+To reproduce the project:
 
 1. Visit the [Kaggle dataset page](https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020).
 2. Download the dataset.
 3. Extract the CSV file.
-4. Place it in the following project directory:
+4. Place it in the following directory:
 
 ```text
 Data/
 └── Raw/
     └── ai4i2020.csv
+```
 
-## 4. Exploratory Data Analysis
+---
+
+## 4. System Architecture
+
+The following diagram illustrates the main components of the predictive maintenance system, from model development to prediction serving, deployment and input drift analysis.
+
+```mermaid
+flowchart TD
+    A["AI4I 2020 Dataset"] --> B["Data Preparation"]
+    B --> C["Feature Engineering"]
+    C --> D["Model Training and Evaluation"]
+    D --> E["MLflow Experiment Tracking"]
+    D --> F["Threshold Optimisation"]
+    F --> G["Saved Model and Threshold"]
+
+    G --> H["Reusable Prediction Module"]
+
+    H --> I["FastAPI REST API"]
+    H --> J["Streamlit Interface"]
+
+    I --> K["Machine Failure Prediction"]
+    K --> L["SQLite Prediction Logging"]
+
+    L --> M["Statistical Input Drift Analysis"]
+    A --> M
+    M --> N["Drift Monitoring JSON Report"]
+
+    I --> O["Docker Container"]
+    O --> P["Docker Compose Deployment"]
+
+    Q["GitHub Actions CI/CD"] --> R["Automated Tests"]
+    Q --> S["Docker Image Build and Publishing"]
+```
+
+The Streamlit interface and FastAPI API both use the reusable prediction module. The FastAPI service is the primary REST API deployment path, while Streamlit provides an additional interactive demonstration interface.
+
+---
+
+## 5. Exploratory Data Analysis
 
 Exploratory data analysis was conducted to understand the dataset and investigate relationships between machine operating conditions and failure events.
 
@@ -102,7 +162,9 @@ The modelling workflow is documented in:
 Notebooks/02_Modeling.ipynb
 ```
 
-## 5. Feature Engineering
+---
+
+## 6. Feature Engineering
 
 Two additional features were engineered from the original machine measurements.
 
@@ -132,7 +194,9 @@ Src/features.py
 
 The same feature engineering logic is reused during model training and inference to maintain consistency.
 
-## 6. Model Development and Experiment Tracking
+---
+
+## 7. Model Development and Experiment Tracking
 
 Multiple classification algorithms were trained and evaluated:
 
@@ -189,7 +253,9 @@ mlflow.db
 
 This provides a record of model experiments and supports comparison between candidate algorithms.
 
-## 7. Classification Threshold Optimisation
+---
+
+## 8. Classification Threshold Optimisation
 
 A default classification threshold of 0.50 is not necessarily the most appropriate choice for an imbalanced predictive maintenance problem.
 
@@ -213,7 +279,11 @@ The threshold configuration is saved in:
 Reports/model_thresholds.json
 ```
 
-## 8. Model Evaluation
+This approach separates model training, threshold selection and final test evaluation.
+
+---
+
+## 9. Model Evaluation
 
 The models are evaluated using:
 
@@ -265,7 +335,9 @@ The trained preprocessing pipeline and Gradient Boosting classifier are saved to
 Models/gradient_boosting_model_v2.joblib
 ```
 
-## 9. Model Explainability
+---
+
+## 10. Model Explainability
 
 SHAP (SHapley Additive exPlanations) was used in the exploratory modelling work to investigate the contribution of individual features to model predictions.
 
@@ -278,7 +350,9 @@ The associated visualisations are maintained in the project notebooks.
 
 These analyses help investigate which machine operating measurements influence model predictions. Feature importance and SHAP values should be interpreted as model explanations, not as proof of physical causation.
 
-## 10. Model Inference and Prediction Module
+---
+
+## 11. Model Inference and Prediction Module
 
 A reusable prediction module separates model inference from the user interface and API implementation.
 
@@ -300,7 +374,9 @@ The model and threshold are cached to avoid unnecessary repeated loading.
 
 This makes the inference functionality reusable across different application interfaces.
 
-## 11. Model Benchmarking
+---
+
+## 12. Model Benchmarking
 
 A benchmarking module was developed to compare inference performance across the five saved classification models.
 
@@ -330,7 +406,9 @@ The benchmarking process evaluates:
 
 The batch benchmark repeats the same input record 100 times. These results provide a controlled comparison of model inference performance; they should not be interpreted as a production load test or a guarantee of real-world API throughput.
 
-## 12. FastAPI Model Serving
+---
+
+## 13. FastAPI Model Serving
 
 A REST API was developed using FastAPI to expose the trained model for external applications.
 
@@ -381,7 +459,9 @@ http://localhost:8000/docs
 
 The response includes the predicted class, estimated failure probability, selected threshold and human-readable interpretation.
 
-## 13. Docker Containerisation
+---
+
+## 14. Docker Containerisation
 
 The FastAPI application is packaged using Docker.
 
@@ -403,7 +483,7 @@ kwamezar/ai4i-predictive-maintenance:latest
 
 Docker Hub:
 
-https://hub.docker.com/r/kwamezar/ai4i-predictive-maintenance
+[AI4I Predictive Maintenance – Docker Hub](https://hub.docker.com/r/kwamezar/ai4i-predictive-maintenance)
 
 ### Docker Compose
 
@@ -435,7 +515,9 @@ The API can then be accessed at:
 http://localhost:8000
 ```
 
-## 14. Prediction Logging and Drift Analysis
+---
+
+## 15. Prediction Logging and Drift Analysis
 
 ### Prediction logging
 
@@ -510,7 +592,9 @@ Reports/drift_monitoring_report.json
 
 Input drift indicates a change in the distribution of incoming data. It does not, by itself, establish that model prediction accuracy has deteriorated.
 
-## 15. Automated Testing
+---
+
+## 16. Automated Testing
 
 Automated testing is implemented using pytest.
 
@@ -539,7 +623,9 @@ Latest verified result:
 18 passed
 ```
 
-## 16. CI/CD with GitHub Actions
+---
+
+## 17. CI/CD with GitHub Actions
 
 GitHub Actions is used to automate testing and Docker image publishing.
 
@@ -557,7 +643,9 @@ Pull requests targeting `main` trigger automated tests.
 
 Successful workflow runs provide evidence that the implemented tests pass and the Docker image can be built and published through the configured pipeline.
 
-## 17. Streamlit Application
+---
+
+## 18. Streamlit Application
 
 An optional interactive Streamlit application is included in the project.
 
@@ -591,7 +679,9 @@ These are presentation categories used by the interface. They are separate from 
 
 The FastAPI service is the primary REST API deployment path. Streamlit provides an additional interactive demonstration interface.
 
-## 18. Project Structure
+---
+
+## 19. Project Structure
 
 The main project components are organised as follows:
 
@@ -649,7 +739,9 @@ AI4I-Predictive-Maintenance/
 
 The raw dataset, virtual environment, local databases and other generated files may be excluded from version control.
 
-## 19. Technologies Used
+---
+
+## 20. Technologies Used
 
 | Area | Technologies |
 |---|---|
@@ -669,7 +761,9 @@ The raw dataset, virtual environment, local databases and other generated files 
 | Visualisation | Matplotlib, Seaborn |
 | Development | Jupyter Notebook, VS Code, Git, GitHub |
 
-## 20. Installation and Local Setup
+---
+
+## 21. Installation and Local Setup
 
 ### Prerequisites
 
@@ -711,7 +805,7 @@ pip install -r requirements.txt
 
 ### Dataset setup
 
-Obtain the AI4I 2020 Predictive Maintenance Dataset and place the CSV file at:
+Download the AI4I 2020 Predictive Maintenance Dataset from [Kaggle](https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020) and place the CSV file at:
 
 ```text
 Data/Raw/ai4i2020.csv
@@ -763,7 +857,9 @@ python -m Src.drift_monitoring_report
 
 The drift analysis requires the reference dataset and sufficient prediction records in the monitoring database.
 
-## 21. Limitations and Future Improvements
+---
+
+## 22. Limitations and Future Improvements
 
 This project is a machine learning engineering and demonstration project, not a validated industrial predictive maintenance product.
 
@@ -781,21 +877,26 @@ Further work could include:
 - Cloud deployment.
 - Integration with industrial sensor systems and maintenance-management platforms.
 
-## 22. AI Assistance and Acknowledgements
+---
+
+## 23. AI Assistance and Acknowledgements
 
 AI tools, including ChatGPT, were used as supporting tools during the development of this project.
 
 AI assistance was used to support activities such as:
 
-- Understanding machine learning and software engineering concepts.
 - Exploring implementation approaches and architectural decisions.
 - Debugging and troubleshooting code.
 - Reviewing implementation choices and identifying potential improvements.
 - Improving technical documentation and project organisation.
 
+The project was developed iteratively, with implementation decisions, code execution, testing and verification carried out throughout the development process.
+
 AI assistance was used as a development aid rather than a substitute for understanding, testing or validating the system. Responsibility for the final implementation, its limitations and the interpretation of its results rests with the project author.
 
-## 23. Disclaimer
+---
+
+## 24. Disclaimer
 
 This project is intended for educational, research and demonstration purposes.
 
@@ -803,8 +904,12 @@ The model's predictions should not be used as the sole basis for real-world indu
 
 ---
 
-**Author:** Obed Kwame Zar
+## Author
 
-**GitHub:** https://github.com/KwameZar
+**Kwame Zar**
 
-**Repository:** https://github.com/KwameZar/AI4I-Predictive-Maintenance
+GitHub: [KwameZar](https://github.com/KwameZar)
+
+Project repository: [AI4I Predictive Maintenance](https://github.com/KwameZar/AI4I-Predictive-Maintenance)
+
+Docker Hub: [AI4I Predictive Maintenance API](https://hub.docker.com/r/kwamezar/ai4i-predictive-maintenance)
